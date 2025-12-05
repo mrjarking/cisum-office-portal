@@ -1,7 +1,12 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { createActivity, deleteActivity, getActivities, getActivityById, updateActivity } from "./db";
+import { storagePut } from "./storage";
+import { nanoid } from "nanoid";
+import { TRPCError } from "@trpc/server";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -17,12 +22,85 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  activities: router({
+    list: publicProcedure
+      .input(z.object({ year: z.number().optional() }).optional())
+      .query(async ({ input }) => {
+        return await getActivities(input?.year);
+      }),
+    
+    getById: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await getActivityById(input.id);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        title: z.string().min(1),
+        description: z.string().min(1),
+        eventDate: z.date(),
+        year: z.number(),
+        location: z.string().optional(),
+        coverImageUrl: z.string().optional(),
+        coverImageKey: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can create activities" });
+        }
+        const id = await createActivity(input);
+        return { id };
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().min(1).optional(),
+        description: z.string().min(1).optional(),
+        eventDate: z.date().optional(),
+        year: z.number().optional(),
+        location: z.string().optional(),
+        coverImageUrl: z.string().optional(),
+        coverImageKey: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can update activities" });
+        }
+        const { id, ...data } = input;
+        await updateActivity(id, data);
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can delete activities" });
+        }
+        await deleteActivity(input.id);
+        return { success: true };
+      }),
+    
+    uploadImage: protectedProcedure
+      .input(z.object({
+        base64Data: z.string(),
+        mimeType: z.string(),
+        filename: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can upload images" });
+        }
+        
+        const buffer = Buffer.from(input.base64Data, "base64");
+        const fileKey = `activities/${nanoid()}-${input.filename}`;
+        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+        
+        return { url, fileKey };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

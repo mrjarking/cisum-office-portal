@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertActivity, InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,73 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+/**
+ * Activity database helpers
+ */
+export async function getActivities(year?: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get activities: database not available");
+    return [];
+  }
+
+  const { activities } = await import("../drizzle/schema");
+  const { eq, desc } = await import("drizzle-orm");
+
+  if (year) {
+    return await db.select().from(activities).where(eq(activities.year, year)).orderBy(desc(activities.eventDate));
+  }
+  return await db.select().from(activities).orderBy(desc(activities.eventDate));
+}
+
+export async function getActivityById(id: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get activity: database not available");
+    return undefined;
+  }
+
+  const { activities } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+
+  const result = await db.select().from(activities).where(eq(activities.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createActivity(activity: InsertActivity) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create activity: database not available");
+    throw new Error("Database not available");
+  }
+
+  const { activities } = await import("../drizzle/schema");
+  const result = await db.insert(activities).values(activity);
+  return Number(result[0].insertId);
+}
+
+export async function updateActivity(id: number, activity: Partial<InsertActivity>) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update activity: database not available");
+    throw new Error("Database not available");
+  }
+
+  const { activities } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+
+  await db.update(activities).set(activity).where(eq(activities.id, id));
+}
+
+export async function deleteActivity(id: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot delete activity: database not available");
+    throw new Error("Database not available");
+  }
+
+  const { activities } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+
+  await db.delete(activities).where(eq(activities.id, id));
+}
