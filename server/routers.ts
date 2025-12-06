@@ -1,9 +1,10 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
+import { stripeRouter } from "./_core/stripeRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createActivity, deleteActivity, getActivities, getActivityById, updateActivity } from "./db";
+import { createActivity, deleteActivity, getActivities, getActivityById, updateActivity, getAllProducts, getProductById, createProduct, updateProduct, deleteProduct, getOrdersByUserId } from "./db";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { TRPCError } from "@trpc/server";
@@ -21,6 +22,72 @@ export const appRouter = router({
       } as const;
     }),
   }),
+
+  products: router({
+    list: publicProcedure.query(async () => {
+      return await getAllProducts();
+    }),
+    
+    getById: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await getProductById(input.id);
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        name: z.string().min(1),
+        description: z.string().optional(),
+        price: z.number().int().positive(),
+        currency: z.string().default("usd"),
+        imageUrl: z.string().optional(),
+        stripeProductId: z.string().optional(),
+        stripePriceId: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can create products" });
+        }
+        const id = await createProduct(input);
+        return { id };
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().min(1).optional(),
+        description: z.string().optional(),
+        price: z.number().int().positive().optional(),
+        imageUrl: z.string().optional(),
+        active: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can update products" });
+        }
+        const { id, ...data } = input;
+        await updateProduct(id, data);
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can delete products" });
+        }
+        await deleteProduct(input.id);
+        return { success: true };
+      }),
+  }),
+
+  orders: router({
+    myOrders: protectedProcedure.query(async ({ ctx }) => {
+      return await getOrdersByUserId(ctx.user.id);
+    }),
+  }),
+
+  stripe: stripeRouter,
 
   activities: router({
     list: publicProcedure

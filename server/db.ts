@@ -159,3 +159,105 @@ export async function deleteActivity(id: number) {
 
   await db.delete(activities).where(eq(activities.id, id));
 }
+
+/**
+ * Product database helpers
+ */
+export async function getAllProducts() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { products } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  const result = await db.select().from(products).where(eq(products.active, 1));
+  return result;
+}
+
+export async function getProductById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const { products } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createProduct(product: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { products } = await import("../drizzle/schema");
+  const result = await db.insert(products).values(product);
+  return Number(result[0].insertId);
+}
+
+export async function updateProduct(id: number, product: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { products } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  await db.update(products).set(product).where(eq(products.id, id));
+}
+
+export async function deleteProduct(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { products } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  await db.delete(products).where(eq(products.id, id));
+}
+
+/**
+ * Order database helpers
+ */
+export async function createOrder(order: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { orders } = await import("../drizzle/schema");
+  const result = await db.insert(orders).values(order);
+  return Number(result[0].insertId);
+}
+
+export async function getOrdersByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { orders } = await import("../drizzle/schema");
+  const { eq, desc } = await import("drizzle-orm");
+  
+  const result = await db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt));
+  return result;
+}
+
+export async function getOrderByCheckoutSessionId(sessionId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const { orders } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  const result = await db.select().from(orders).where(eq(orders.stripeCheckoutSessionId, sessionId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateOrderStatus(id: number, status: "pending" | "completed" | "failed" | "refunded", paymentIntentId?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { orders } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  const updateData: any = { status };
+  if (paymentIntentId) {
+    updateData.stripePaymentIntentId = paymentIntentId;
+  }
+  await db.update(orders).set(updateData).where(eq(orders.id, id));
+}

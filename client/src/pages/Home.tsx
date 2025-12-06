@@ -2,7 +2,7 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ExternalLink, Music, Globe, Smartphone, Facebook, Instagram, Youtube } from "lucide-react";
+import { ExternalLink, Music, Globe, Smartphone, Facebook, Instagram, Youtube, ShoppingCart } from "lucide-react";
 
 export default function Home() {
   const { data: activities, isLoading } = trpc.activities.list.useQuery();
@@ -93,6 +93,28 @@ export default function Home() {
                   onClick={() => window.open("https://mail.cisum.hk", "_blank")}
                 >
                   进入邮箱
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Shop */}
+            <Card className="bg-card hover:shadow-xl transition-shadow border-2 border-border">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-card-foreground">
+                  <ShoppingCart className="w-5 h-5 text-primary" />
+                  演出门票
+                </CardTitle>
+                <CardDescription className="text-muted-foreground">
+                  购买精彩演出门票
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button 
+                  variant="default" 
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                  onClick={() => window.location.href = "/shop"}
+                >
+                  进入商店
                 </Button>
               </CardContent>
             </Card>
