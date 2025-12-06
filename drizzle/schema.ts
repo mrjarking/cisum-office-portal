@@ -38,6 +38,7 @@ export const activities = mysqlTable("activities", {
   location: varchar("location", { length: 255 }),
   coverImageUrl: text("coverImageUrl"),
   coverImageKey: text("coverImageKey"),
+  ticketUrl: text("ticketUrl"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

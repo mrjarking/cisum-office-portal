@@ -32,6 +32,7 @@ export default function Admin() {
     location: "",
     coverImageUrl: "",
     coverImageKey: "",
+    ticketUrl: "",
   });
 
   const utils = trpc.useUtils();
@@ -97,7 +98,9 @@ export default function Admin() {
       location: "",
       coverImageUrl: "",
       coverImageKey: "",
+      ticketUrl: "",
     });
+    setEditingActivity(null);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -146,6 +149,7 @@ export default function Admin() {
       location: activity.location || "",
       coverImageUrl: activity.coverImageUrl || "",
       coverImageKey: activity.coverImageKey || "",
+      ticketUrl: activity.ticketUrl || "",
     });
     setIsEditDialogOpen(true);
   };
@@ -369,6 +373,15 @@ export default function Admin() {
               />
             </div>
             <div>
+              <Label htmlFor="ticketUrl">购票链接</Label>
+              <Input
+                id="ticketUrl"
+                value={formData.ticketUrl}
+                onChange={(e) => setFormData({ ...formData, ticketUrl: e.target.value })}
+                placeholder="购票页面URL（可选）"
+              />
+            </div>
+            <div>
               <Label htmlFor="coverImage">封面图片</Label>
               <div className="mt-2">
                 <Input
@@ -469,6 +482,15 @@ export default function Admin() {
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                 placeholder="活动地点"
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-ticketUrl">购票链接</Label>
+              <Input
+                id="edit-ticketUrl"
+                value={formData.ticketUrl}
+                onChange={(e) => setFormData({ ...formData, ticketUrl: e.target.value })}
+                placeholder="购票页面URL（可选）"
               />
             </div>
             <div>

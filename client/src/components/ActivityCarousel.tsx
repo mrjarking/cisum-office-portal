@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Calendar, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { format } from "date-fns";
 
 interface Activity {
   id: number;
@@ -11,6 +13,7 @@ interface Activity {
   location: string | null;
   eventDate: Date;
   year: number;
+  ticketUrl?: string | null;
 }
 
 interface ActivityCarouselProps {
@@ -22,6 +25,7 @@ export function ActivityCarousel({ activities }: ActivityCarouselProps) {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
+  const [selectedActivity, setSelectedActivity] = useState<Activity | null>(null);
   const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
 
   const nextSlide = () => {
@@ -102,9 +106,11 @@ export function ActivityCarousel({ activities }: ActivityCarouselProps) {
                 transform: `translateX(${offset * 100}%) scale(${offset === 0 ? 1 : 0.85})`,
                 opacity: offset === 0 ? 1 : 0.4,
                 zIndex: offset === 0 ? 10 : 1,
+                transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
               }}
+              onClick={() => offset === 0 && setSelectedActivity(activity)}
             >
-              <div className="w-[320px]">
+              <div className="w-[320px] cursor-pointer">
                 <Card className="bg-background border-2 border-border shadow-xl h-[480px] flex flex-col overflow-hidden">
                   {activity.coverImageUrl && (
                     <div className="w-full h-[240px] overflow-hidden">
@@ -197,7 +203,8 @@ export function ActivityCarousel({ activities }: ActivityCarouselProps) {
             {activities.map((activity) => (
               <div 
                 key={`first-${activity.id}`}
-                className="flex-shrink-0 w-[350px]"
+                className="flex-shrink-0 w-[350px] cursor-pointer"
+                onClick={() => setSelectedActivity(activity)}
               >
                 <Card className="bg-background border-2 border-border hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col overflow-hidden">
                   {activity.coverImageUrl && (
@@ -235,7 +242,8 @@ export function ActivityCarousel({ activities }: ActivityCarouselProps) {
             {activities.map((activity) => (
               <div 
                 key={`second-${activity.id}`}
-                className="flex-shrink-0 w-[350px]"
+                className="flex-shrink-0 w-[350px] cursor-pointer"
+                onClick={() => setSelectedActivity(activity)}
               >
                 <Card className="bg-background border-2 border-border hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col overflow-hidden">
                   {activity.coverImageUrl && (
@@ -272,6 +280,63 @@ export function ActivityCarousel({ activities }: ActivityCarouselProps) {
           </div>
         </div>
       </div>
+
+      {/* Activity Detail Dialog */}
+      <Dialog open={selectedActivity !== null} onOpenChange={() => setSelectedActivity(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          {selectedActivity && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-bold">{selectedActivity.title}</DialogTitle>
+                <DialogDescription className="flex items-center gap-4 text-base mt-2">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-4 h-4" />
+                    {format(new Date(selectedActivity.eventDate), "yyyy-MM-dd")}
+                  </span>
+                  {selectedActivity.location && (
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-4 h-4" />
+                      {selectedActivity.location}
+                    </span>
+                  )}
+                </DialogDescription>
+              </DialogHeader>
+              
+              {selectedActivity.coverImageUrl && (
+                <div className="w-full rounded-lg overflow-hidden">
+                  <img 
+                    src={selectedActivity.coverImageUrl} 
+                    alt={selectedActivity.title}
+                    className="w-full h-auto object-cover"
+                  />
+                </div>
+              )}
+              
+              <div className="space-y-4">
+                <div>
+                  <h3 className="font-semibold text-lg mb-2">活动详情</h3>
+                  <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                    {selectedActivity.description}
+                  </p>
+                </div>
+                
+                {selectedActivity.ticketUrl && (
+                  <div className="pt-4">
+                    <Button 
+                      onClick={() => window.open(selectedActivity.ticketUrl!, "_blank")}
+                      className="w-full"
+                      size="lg"
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      购买门票
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
