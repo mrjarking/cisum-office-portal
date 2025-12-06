@@ -97,27 +97,7 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            {/* Shop */}
-            <Card className="bg-card hover:shadow-xl transition-shadow border-2 border-border">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-card-foreground">
-                  <ShoppingCart className="w-5 h-5 text-primary" />
-                  演出门票
-                </CardTitle>
-                <CardDescription className="text-muted-foreground">
-                  购买精彩演出门票
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button 
-                  variant="default" 
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  onClick={() => window.location.href = "/shop"}
-                >
-                  进入商店
-                </Button>
-              </CardContent>
-            </Card>
+
           </div>
 
           {/* App Download Section */}
@@ -246,27 +226,36 @@ export default function Home() {
                   {activities.map((activity) => (
                     <div 
                       key={`first-${activity.id}`}
-                      className="flex-shrink-0 w-[400px]"
+                      className="flex-shrink-0 w-[350px]"
                     >
-                      <Card className="bg-background border-2 border-border hover:shadow-lg transition-shadow h-full">
+                      <Card className="bg-background border-2 border-border hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col overflow-hidden">
                         {activity.coverImageUrl && (
-                          <div className="w-full h-64 overflow-hidden rounded-t-lg">
+                          <div className="w-full h-[240px] overflow-hidden">
                             <img 
                               src={activity.coverImageUrl} 
                               alt={activity.title}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                             />
                           </div>
                         )}
-                        <CardHeader>
-                          <CardTitle className="text-xl text-foreground line-clamp-2">
+                        <CardHeader className="flex-shrink-0 pb-3">
+                          <CardTitle className="text-lg text-foreground line-clamp-2 leading-tight">
                             {activity.title}
                           </CardTitle>
                         </CardHeader>
-                        <CardContent>
-                          <p className="text-foreground text-sm line-clamp-3">
+                        <CardContent className="flex-1 overflow-hidden">
+                          <p className="text-muted-foreground text-sm line-clamp-4 leading-relaxed">
                             {activity.description}
                           </p>
+                          {activity.location && (
+                            <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </svg>
+                              <span className="line-clamp-1">{activity.location}</span>
+                            </div>
+                          )}
                         </CardContent>
                       </Card>
                     </div>
@@ -275,27 +264,36 @@ export default function Home() {
                   {activities.map((activity) => (
                     <div 
                       key={`second-${activity.id}`}
-                      className="flex-shrink-0 w-[400px]"
+                      className="flex-shrink-0 w-[350px]"
                     >
-                      <Card className="bg-background border-2 border-border hover:shadow-lg transition-shadow h-full">
+                      <Card className="bg-background border-2 border-border hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col overflow-hidden">
                         {activity.coverImageUrl && (
-                          <div className="w-full h-64 overflow-hidden rounded-t-lg">
+                          <div className="w-full h-[240px] overflow-hidden">
                             <img 
                               src={activity.coverImageUrl} 
                               alt={activity.title}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                             />
                           </div>
                         )}
-                        <CardHeader>
-                          <CardTitle className="text-xl text-foreground line-clamp-2">
+                        <CardHeader className="flex-shrink-0 pb-3">
+                          <CardTitle className="text-lg text-foreground line-clamp-2 leading-tight">
                             {activity.title}
                           </CardTitle>
                         </CardHeader>
-                        <CardContent>
-                          <p className="text-foreground text-sm line-clamp-3">
+                        <CardContent className="flex-1 overflow-hidden">
+                          <p className="text-muted-foreground text-sm line-clamp-4 leading-relaxed">
                             {activity.description}
                           </p>
+                          {activity.location && (
+                            <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </svg>
+                              <span className="line-clamp-1">{activity.location}</span>
+                            </div>
+                          )}
                         </CardContent>
                       </Card>
                     </div>
