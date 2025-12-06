@@ -46,4 +46,12 @@
 - [x] 添加App下载板块（iOS、Android、APK）
 - [x] 添加社交婒体链接（Facebook、Instagram、X、YouTube）
 - [x] 优化入口板块布局
+- [x] 创建新检查点
+
+## 从官网提取Activities内容
+- [x] 访问www.cisumverse.com提取Activities板块数据
+- [x] 解析活动标题、描述、图片等信息
+- [x] 创建数据导入脚本
+- [x] 执行数据导入填充数据库
+- [x] 验证前台展示效果
 - [ ] 创建新检查点
