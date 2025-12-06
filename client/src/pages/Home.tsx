@@ -14,14 +14,16 @@ export default function Home() {
         <div className="container max-w-6xl mx-auto text-center">
           {/* Logo */}
           <div className="mb-8 flex justify-center">
-            <div className="w-32 h-32 bg-secondary rounded-full flex items-center justify-center shadow-lg">
-              <Music className="w-16 h-16 text-primary" />
-            </div>
+            <img 
+              src="/cisum-logo.png" 
+              alt="CISUM Logo" 
+              className="w-48 h-48 object-contain"
+            />
           </div>
           
           {/* Brand Name */}
           <h1 className="text-6xl font-bold mb-4 text-foreground">
-            CISUMVERSE
+            CISUM
           </h1>
           
           {/* Slogan */}
@@ -39,7 +41,7 @@ export default function Home() {
                   官方网站
                 </CardTitle>
                 <CardDescription className="text-muted-foreground">
-                  访问Cisumverse官方网站
+                  访问CISUM官方网站
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -109,7 +111,7 @@ export default function Home() {
                   App 下载
                 </CardTitle>
                 <CardDescription className="text-center text-muted-foreground">
-                  下载Cisumverse移动应用
+                  下载CISUM移动应用
                 </CardDescription>
               </CardHeader>
               <CardContent>
