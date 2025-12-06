@@ -2,13 +2,10 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ExternalLink, Calendar, MapPin, Music } from "lucide-react";
-import { format } from "date-fns";
+import { ExternalLink, Music } from "lucide-react";
 
 export default function Home() {
-  const [selectedYear, setSelectedYear] = useState<number>(2025);
-  const { data: activities, isLoading } = trpc.activities.list.useQuery({ year: selectedYear });
+  const { data: activities, isLoading } = trpc.activities.list.useQuery();
 
   return (
     <div className="min-h-screen bg-background">
@@ -79,8 +76,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Activities Timeline Section */}
-      <section className="py-16 px-4 bg-card">
+      {/* Activities Scrolling Section */}
+      <section className="py-16 px-4 bg-card overflow-hidden">
         <div className="container max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4 text-card-foreground">
@@ -91,68 +88,81 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Year Filter */}
-          <div className="flex justify-center mb-8">
-            <Tabs value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(Number(val))}>
-              <TabsList className="bg-muted">
-                <TabsTrigger value="2025" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                  2025
-                </TabsTrigger>
-                <TabsTrigger value="2024" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                  2024
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-
-          {/* Activities Timeline */}
-          <div className="space-y-6">
-            {isLoading ? (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">加载中...</p>
-              </div>
-            ) : activities && activities.length > 0 ? (
-              activities.map((activity) => (
-                <Card key={activity.id} className="bg-background border-2 border-border hover:shadow-lg transition-shadow">
-                  <div className="md:flex">
-                    {activity.coverImageUrl && (
-                      <div className="md:w-1/3">
-                        <img 
-                          src={activity.coverImageUrl} 
-                          alt={activity.title}
-                          className="w-full h-64 md:h-full object-cover rounded-t-lg md:rounded-l-lg md:rounded-t-none"
-                        />
-                      </div>
-                    )}
-                    <div className={activity.coverImageUrl ? "md:w-2/3" : "w-full"}>
-                      <CardHeader>
-                        <CardTitle className="text-2xl text-foreground">{activity.title}</CardTitle>
-                        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-4 h-4" />
-                            {format(new Date(activity.eventDate), "yyyy-MM-dd")}
-                          </span>
-                          {activity.location && (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-4 h-4" />
-                              {activity.location}
-                            </span>
-                          )}
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-foreground whitespace-pre-wrap">{activity.description}</p>
-                      </CardContent>
+          {/* Scrolling Container */}
+          {isLoading ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">加载中...</p>
+            </div>
+          ) : activities && activities.length > 0 ? (
+            <div className="relative">
+              <div className="overflow-hidden">
+                <div className="flex animate-scroll-left gap-6">
+                  {/* First set of activities */}
+                  {activities.map((activity) => (
+                    <div 
+                      key={`first-${activity.id}`}
+                      className="flex-shrink-0 w-[400px]"
+                    >
+                      <Card className="bg-background border-2 border-border hover:shadow-lg transition-shadow h-full">
+                        {activity.coverImageUrl && (
+                          <div className="w-full h-64 overflow-hidden rounded-t-lg">
+                            <img 
+                              src={activity.coverImageUrl} 
+                              alt={activity.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <CardHeader>
+                          <CardTitle className="text-xl text-foreground line-clamp-2">
+                            {activity.title}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-foreground text-sm line-clamp-3">
+                            {activity.description}
+                          </p>
+                        </CardContent>
+                      </Card>
                     </div>
-                  </div>
-                </Card>
-              ))
-            ) : (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">暂无{selectedYear}年的活动信息</p>
+                  ))}
+                  {/* Duplicate set for seamless loop */}
+                  {activities.map((activity) => (
+                    <div 
+                      key={`second-${activity.id}`}
+                      className="flex-shrink-0 w-[400px]"
+                    >
+                      <Card className="bg-background border-2 border-border hover:shadow-lg transition-shadow h-full">
+                        {activity.coverImageUrl && (
+                          <div className="w-full h-64 overflow-hidden rounded-t-lg">
+                            <img 
+                              src={activity.coverImageUrl} 
+                              alt={activity.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <CardHeader>
+                          <CardTitle className="text-xl text-foreground line-clamp-2">
+                            {activity.title}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-foreground text-sm line-clamp-3">
+                            {activity.description}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  ))}
+                </div>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">暂无活动信息</p>
+            </div>
+          )}
         </div>
       </section>
 
