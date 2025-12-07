@@ -2,9 +2,9 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { stripeRouter } from "./_core/stripeRouter";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createActivity, deleteActivity, getActivities, getActivityById, updateActivity, getAllProducts, getProductById, createProduct, updateProduct, deleteProduct, getOrdersByUserId } from "./db";
+import { createActivity, deleteActivity, getActivities, getActivityById, updateActivity, getAllProducts, getProductById, createProduct, updateProduct, deleteProduct, getOrdersByUserId, getAllQuickLinks, createQuickLink, updateQuickLink, deleteQuickLink } from "./db";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { TRPCError } from "@trpc/server";
@@ -88,6 +88,49 @@ export const appRouter = router({
   }),
 
   stripe: stripeRouter,
+
+  quickLinks: router({
+    list: publicProcedure.query(async () => {
+      return await getAllQuickLinks();
+    }),
+    create: adminProcedure
+      .input(
+        z.object({
+          title: z.string(),
+          description: z.string().optional(),
+          url: z.string(),
+          icon: z.string().optional(),
+          sortOrder: z.number().default(0),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const id = await createQuickLink(input);
+        return { id };
+      }),
+    update: adminProcedure
+      .input(
+        z.object({
+          id: z.number(),
+          title: z.string().optional(),
+          description: z.string().optional(),
+          url: z.string().optional(),
+          icon: z.string().optional(),
+          sortOrder: z.number().optional(),
+          active: z.number().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await updateQuickLink(id, data);
+        return { success: true };
+      }),
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await deleteQuickLink(input.id);
+        return { success: true };
+      }),
+  }),
 
   activities: router({
     list: publicProcedure

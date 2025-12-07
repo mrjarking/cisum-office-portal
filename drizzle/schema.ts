@@ -47,6 +47,24 @@ export type Activity = typeof activities.$inferSelect;
 export type InsertActivity = typeof activities.$inferInsert;
 
 /**
+ * Quick links table for managing homepage shortcut entries
+ */
+export const quickLinks = mysqlTable("quickLinks", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  url: text("url").notNull(),
+  icon: varchar("icon", { length: 50 }), // lucide icon name
+  sortOrder: int("sortOrder").default(0).notNull(),
+  active: int("active").default(1).notNull(), // 1 = active, 0 = inactive
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type QuickLink = typeof quickLinks.$inferSelect;
+export type InsertQuickLink = typeof quickLinks.$inferInsert;
+
+/**
  * Products table for managing purchasable items
  */
 export const products = mysqlTable("products", {

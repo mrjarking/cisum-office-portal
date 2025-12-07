@@ -8,12 +8,14 @@ import Home from "./pages/Home";
 import Admin from "./pages/Admin";
 import Shop from "./pages/Shop";
 import Orders from "./pages/Orders";
+import QuickLinksAdmin from "./pages/QuickLinksAdmin";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/admin"} component={Admin} />
+      <Route path={"/admin/quicklinks"} component={QuickLinksAdmin} />
       <Route path={"/shop"} component={Shop} />
       <Route path={"/orders"} component={Orders} />
       <Route path={"/404"} component={NotFound} />

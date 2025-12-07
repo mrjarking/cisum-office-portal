@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertActivity, InsertUser, users } from "../drizzle/schema";
+import { InsertActivity, InsertQuickLink, InsertUser, quickLinks, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -260,4 +260,46 @@ export async function updateOrderStatus(id: number, status: "pending" | "complet
     updateData.stripePaymentIntentId = paymentIntentId;
   }
   await db.update(orders).set(updateData).where(eq(orders.id, id));
+}
+
+/**
+ * Quick Links database helpers
+ */
+export async function getAllQuickLinks() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db
+    .select()
+    .from(quickLinks)
+    .where(eq(quickLinks.active, 1))
+    .orderBy(quickLinks.sortOrder);
+  return result;
+}
+
+export async function createQuickLink(data: InsertQuickLink) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(quickLinks).values(data);
+  return Number(result[0].insertId);
+}
+
+export async function updateQuickLink(id: number, data: Partial<InsertQuickLink>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db
+    .update(quickLinks)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(quickLinks.id, id));
+  return result;
+}
+
+export async function deleteQuickLink(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.delete(quickLinks).where(eq(quickLinks.id, id));
+  return result;
 }

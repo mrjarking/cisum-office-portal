@@ -2,11 +2,19 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ExternalLink, Music, Globe, Smartphone, Facebook, Instagram, Youtube, ShoppingCart } from "lucide-react";
+import { ExternalLink, Music, Globe, Smartphone, Facebook, Instagram, Youtube, ShoppingCart, Mail } from "lucide-react";
+import * as LucideIcons from "lucide-react";
 import { ActivityCarousel } from "@/components/ActivityCarousel";
 
 export default function Home() {
   const { data: activities, isLoading } = trpc.activities.list.useQuery();
+  const { data: quickLinks } = trpc.quickLinks.list.useQuery();
+
+  const getIcon = (iconName?: string | null) => {
+    if (!iconName) return ExternalLink;
+    const Icon = (LucideIcons as any)[iconName];
+    return Icon || ExternalLink;
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -34,71 +42,33 @@ export default function Home() {
           
           {/* Quick Links Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {/* Official Website */}
-            <Card className="bg-card hover:shadow-xl transition-shadow border-2 border-border">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-card-foreground">
-                  <Globe className="w-5 h-5 text-primary" />
-                  官方网站
-                </CardTitle>
-                <CardDescription className="text-muted-foreground">
-                  访问CISUM官方网站
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button 
-                  variant="default" 
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  onClick={() => window.open("http://www.cisumverse.com", "_blank")}
-                >
-                  进入官网
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Lark Suite */}
-            <Card className="bg-card hover:shadow-xl transition-shadow border-2 border-border">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-card-foreground">
-                  <ExternalLink className="w-5 h-5 text-primary" />
-                  飞书办公系统
-                </CardTitle>
-                <CardDescription className="text-muted-foreground">
-                  访问官方办公协作平台
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button 
-                  variant="default" 
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  onClick={() => window.open("https://larksuite.com", "_blank")}
-                >
-                  进入飞书
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Enterprise Email */}
-            <Card className="bg-card hover:shadow-xl transition-shadow border-2 border-border">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-card-foreground">
-                  <ExternalLink className="w-5 h-5 text-primary" />
-                  企业邮箱
-                </CardTitle>
-                <CardDescription className="text-muted-foreground">
-                  访问官方企业邮箱系统
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button 
-                  variant="default" 
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  onClick={() => window.open("https://mail.cisum.hk", "_blank")}
-                >
-                  进入邮箱
-                </Button>
-              </CardContent>
-            </Card>
+            {quickLinks?.map((link) => {
+              const Icon = getIcon(link.icon);
+              return (
+                <Card key={link.id} className="bg-card hover:shadow-xl transition-shadow border-2 border-border">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-card-foreground">
+                      <Icon className="w-5 h-5 text-primary" />
+                      {link.title}
+                    </CardTitle>
+                    {link.description && (
+                      <CardDescription className="text-muted-foreground">
+                        {link.description}
+                      </CardDescription>
+                    )}
+                  </CardHeader>
+                  <CardContent>
+                    <Button 
+                      variant="default" 
+                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                      onClick={() => window.open(link.url, "_blank")}
+                    >
+                      访问
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
 
 
           </div>
