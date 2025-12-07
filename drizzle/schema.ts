@@ -104,3 +104,34 @@ export const orders = mysqlTable("orders", {
 
 export type Order = typeof orders.$inferSelect;
 export type InsertOrder = typeof orders.$inferInsert;
+
+/**
+ * Social media links table
+ */
+export const socialMedia = mysqlTable("socialMedia", {
+  id: int("id").autoincrement().primaryKey(),
+  platform: varchar("platform", { length: 64 }).notNull(),
+  url: text("url").notNull(),
+  icon: varchar("icon", { length: 64 }),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SocialMedia = typeof socialMedia.$inferSelect;
+export type InsertSocialMedia = typeof socialMedia.$inferInsert;
+
+/**
+ * App download links table
+ */
+export const appDownloads = mysqlTable("appDownloads", {
+  id: int("id").autoincrement().primaryKey(),
+  platform: varchar("platform", { length: 64 }).notNull(),
+  url: text("url").notNull(),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AppDownload = typeof appDownloads.$inferSelect;
+export type InsertAppDownload = typeof appDownloads.$inferInsert;

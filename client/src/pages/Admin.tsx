@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Plus, Pencil, Trash2, Upload, Loader2, Home as HomeIcon, Link as LinkIcon } from "lucide-react";
+import { Plus, Pencil, Trash2, Upload, Loader2, Home as HomeIcon, Link as LinkIcon, Share2, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { useLocation } from "wouter";
@@ -239,6 +239,14 @@ export default function Admin() {
             <Button variant="outline" onClick={() => setLocation("/admin/quicklinks")}>
               <LinkIcon className="w-4 h-4 mr-2" />
               快捷入口管理
+            </Button>
+            <Button variant="outline" onClick={() => setLocation("/admin/socialmedia")}>
+              <Share2 className="w-4 h-4 mr-2" />
+              社交媒体管理
+            </Button>
+            <Button variant="outline" onClick={() => setLocation("/admin/appdownloads")}>
+              <Smartphone className="w-4 h-4 mr-2" />
+              App下载管理
             </Button>
             <Button onClick={() => setIsCreateDialogOpen(true)}>
               <Plus className="w-4 h-4 mr-2" />

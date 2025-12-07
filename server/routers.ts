@@ -4,7 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { stripeRouter } from "./_core/stripeRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createActivity, deleteActivity, getActivities, getActivityById, updateActivity, getAllProducts, getProductById, createProduct, updateProduct, deleteProduct, getOrdersByUserId, getAllQuickLinks, createQuickLink, updateQuickLink, deleteQuickLink } from "./db";
+import { createActivity, deleteActivity, getActivities, getActivityById, updateActivity, getAllProducts, getProductById, createProduct, updateProduct, deleteProduct, getOrdersByUserId, getAllQuickLinks, createQuickLink, updateQuickLink, deleteQuickLink, getAllSocialMedia, createSocialMedia, updateSocialMedia, deleteSocialMedia, getAllAppDownloads, createAppDownload, updateAppDownload, deleteAppDownload } from "./db";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
 import { TRPCError } from "@trpc/server";
@@ -209,6 +209,80 @@ export const appRouter = router({
         const { url } = await storagePut(fileKey, buffer, input.mimeType);
         
         return { url, fileKey };
+      }),
+  }),
+
+  socialMedia: router({
+    list: publicProcedure.query(async () => {
+      return await getAllSocialMedia();
+    }),
+
+    create: adminProcedure
+      .input(z.object({
+        platform: z.string().min(1),
+        url: z.string().url(),
+        icon: z.string().optional(),
+        sortOrder: z.number().int().default(0),
+      }))
+      .mutation(async ({ input }) => {
+        return await createSocialMedia(input);
+      }),
+
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        platform: z.string().min(1).optional(),
+        url: z.string().url().optional(),
+        icon: z.string().optional(),
+        sortOrder: z.number().int().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await updateSocialMedia(id, data);
+        return { success: true };
+      }),
+
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await deleteSocialMedia(input.id);
+        return { success: true };
+      }),
+  }),
+
+  appDownloads: router({
+    list: publicProcedure.query(async () => {
+      return await getAllAppDownloads();
+    }),
+
+    create: adminProcedure
+      .input(z.object({
+        platform: z.string().min(1),
+        url: z.string().url(),
+        sortOrder: z.number().int().default(0),
+      }))
+      .mutation(async ({ input }) => {
+        return await createAppDownload(input);
+      }),
+
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        platform: z.string().min(1).optional(),
+        url: z.string().url().optional(),
+        sortOrder: z.number().int().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        await updateAppDownload(id, data);
+        return { success: true };
+      }),
+
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await deleteAppDownload(input.id);
+        return { success: true };
       }),
   }),
 });

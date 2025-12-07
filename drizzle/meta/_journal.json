@@ -36,6 +36,13 @@
       "when": 1765072530208,
       "tag": "0004_legal_sunspot",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1765073604114,
+      "tag": "0005_fat_mentor",
+      "breakpoints": true
     }
   ]
 }

@@ -303,3 +303,75 @@ export async function deleteQuickLink(id: number) {
   const result = await db.delete(quickLinks).where(eq(quickLinks.id, id));
   return result;
 }
+
+/**
+ * Social Media database helpers
+ */
+export async function getAllSocialMedia() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { socialMedia } = await import("../drizzle/schema");
+  return db.select().from(socialMedia).orderBy(socialMedia.sortOrder);
+}
+
+export async function createSocialMedia(data: { platform: string; url: string; icon?: string; sortOrder: number }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { socialMedia } = await import("../drizzle/schema");
+  const result = await db.insert(socialMedia).values(data);
+  return { id: Number(result[0].insertId) };
+}
+
+export async function updateSocialMedia(id: number, data: { platform?: string; url?: string; icon?: string; sortOrder?: number }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { socialMedia } = await import("../drizzle/schema");
+  await db.update(socialMedia).set(data).where(eq(socialMedia.id, id));
+}
+
+export async function deleteSocialMedia(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { socialMedia } = await import("../drizzle/schema");
+  await db.delete(socialMedia).where(eq(socialMedia.id, id));
+}
+
+/**
+ * App Downloads database helpers
+ */
+export async function getAllAppDownloads() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { appDownloads } = await import("../drizzle/schema");
+  return db.select().from(appDownloads).orderBy(appDownloads.sortOrder);
+}
+
+export async function createAppDownload(data: { platform: string; url: string; sortOrder: number }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { appDownloads } = await import("../drizzle/schema");
+  const result = await db.insert(appDownloads).values(data);
+  return { id: Number(result[0].insertId) };
+}
+
+export async function updateAppDownload(id: number, data: { platform?: string; url?: string; sortOrder?: number }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { appDownloads } = await import("../drizzle/schema");
+  await db.update(appDownloads).set(data).where(eq(appDownloads.id, id));
+}
+
+export async function deleteAppDownload(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { appDownloads } = await import("../drizzle/schema");
+  await db.delete(appDownloads).where(eq(appDownloads.id, id));
+}
